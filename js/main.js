@@ -268,6 +268,32 @@
   }
 
   /* ---------- Formulario ---------- */
+
+  /* ---------- Envío de formularios a ventas@grupobatia.com.mx (FormSubmit) ----------
+     Sitio estático sin servidor: FormSubmit reenvía cada formulario por correo.
+     El primer envío dispara un correo de activación a ventas@; hasta confirmarlo no llegan los demás. */
+  const FORM_TO = 'ventas@grupobatia.com.mx';
+  const sendForm = async (f) => {
+    const data = { _subject: f.dataset.subject || 'Formulario del sitio web', _template: 'table', _captcha: 'false', 'Página': location.href.split('#')[0] };
+    if (f.elements._honey && f.elements._honey.value) return true; // bot: se descarta sin avisar
+    [...f.elements].forEach((el) => {
+      if (!el.name || el.name.startsWith('_') || el.type === 'submit') return;
+      const NAMES = { privacidad: 'Aceptó el aviso de privacidad', marketing: 'Acepta recibir información comercial' };
+      const label = (NAMES[el.name] || (el.id && f.querySelector(`label[for="${el.id}"]`)?.textContent) || el.name).trim();
+      let v;
+      if (el.type === 'checkbox') v = el.checked ? 'Sí' : 'No';
+      else if (el.tagName === 'SELECT') v = el.selectedIndex > 0 ? el.options[el.selectedIndex].text : '';
+      else v = el.value.trim();
+      data[label.replace(/[:*]/g, '') || el.name] = v;
+    });
+    const mail = Object.values(data).find((v) => typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v !== FORM_TO);
+    if (mail) data._replyto = mail;
+    const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'HTTP ' + r.status);
+    return true;
+  };
+  const FAIL_MSG = 'No pudimos enviar tu formulario. Inténtalo de nuevo o escríbenos a ventas@grupobatia.com.mx o por WhatsApp al 55 5106 8725.';
   const form = document.getElementById('leadForm');
   if (form) {
     const success = document.getElementById('formSuccess');
@@ -314,11 +340,13 @@
       status.classList.remove('is-visible');
       const btn = form.querySelector('.form__submit');
       btn.disabled = true;
-      // TODO [VALIDAR CON BATIA]: conectar al CRM / endpoint real. No se envían datos en este prototipo.
-      setTimeout(() => {
+      sendForm(form).then(() => {
         btn.disabled = false;
         form.hidden = true; success.classList.add('is-visible'); success.focus();
-      }, 700);
+      }).catch(() => {
+        btn.disabled = false;
+        status.textContent = FAIL_MSG; status.classList.add('is-visible'); status.focus && status.focus();
+      });
     });
     document.getElementById('formReset').addEventListener('click', () => {
       form.reset(); form.hidden = false; success.classList.remove('is-visible');
@@ -382,9 +410,12 @@
       e.preventDefault();
       const bad = [...f.querySelectorAll('[required]')].filter((el) => !check(el));
       if (bad.length) { bad[0].focus(); return; }
-      // TODO: conectar al sistema de reclutamiento / CRM. Este prototipo no envía datos.
-      const done = f.nextElementSibling;
-      f.hidden = true; done.classList.add('is-visible'); done.focus();
+      const btn = f.querySelector('.form__submit'), st = f.querySelector('.form__status');
+      btn.disabled = true; if (st) st.classList.remove('is-visible');
+      sendForm(f).then(() => {
+        const done = f.nextElementSibling;
+        f.hidden = true; done.classList.add('is-visible'); done.focus();
+      }).catch(() => { if (st) { st.textContent = FAIL_MSG; st.classList.add('is-visible'); } }).finally(() => { btn.disabled = false; });
     });
   });
 

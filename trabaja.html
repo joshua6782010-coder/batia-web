@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/isologo-batia-blanco.png">
   
-  <link rel="stylesheet" href="css/styles.css?v=1797275059">
+  <link rel="stylesheet" href="css/styles.css?v=1797275439">
   <script>document.documentElement.classList.add('js','no-preloader');</script>
 </head>
 <body>
@@ -98,7 +98,8 @@
         <p>Un reclutador te contactará con las vacantes disponibles cerca de ti. Tus datos se usan solo para procesos de reclutamiento.</p>
       </div>
       <div>
-        <form class="form" data-simple-form novalidate>
+        <form class="form" data-simple-form data-subject="Nueva postulación · Trabaja con nosotros" novalidate>
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="form__row form__row--2">
             <div class="field"><label for="c-nombre">Nombre completo</label><input id="c-nombre" name="nombre" autocomplete="name" required><span class="field__error">Escribe tu nombre.</span></div>
             <div class="field"><label for="c-tel">Teléfono</label><input id="c-tel" name="telefono" autocomplete="tel" inputmode="tel" required data-rule="tel"><span class="field__error">Escribe un teléfono de 10 dígitos.</span></div>
@@ -109,6 +110,7 @@
           </div>
           <label class="check"><input type="checkbox" name="privacidad" required><span>He leído el <a href="legal.html#privacidad">aviso de privacidad</a>.</span></label>
           <span class="field__error">Confirma que leíste el aviso de privacidad.</span>
+          <div class="form__status" role="alert"></div>
           <button class="btn form__submit" type="submit">Enviar postulación <span class="dot" aria-hidden="true"></span></button>
         </form>
         <div class="form-success" tabindex="-1"><span class="kicker">Postulación recibida</span><h3>¡Gracias por tu interés!</h3><p>Un reclutador de Grupo Batia te contactará pronto.</p></div>
@@ -197,6 +199,6 @@
   <a class="btn" href="index.html#propuesta">Solicitar propuesta</a>
 </div>
 <div class="cursor" aria-hidden="true"><span></span></div>
-<script src="js/main.js?v=1797275059"></script>
+<script src="js/main.js?v=1797275439"></script>
 </body>
 </html>

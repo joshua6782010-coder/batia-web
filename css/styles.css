@@ -1213,6 +1213,7 @@ html:not(.hero3d-ready) .hero__hint { display: none; }
 /* ---------- Ingresar al Sistema ---------- */
 .portals { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 @media (min-width: 760px) { .portals { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .portals { grid-template-columns: repeat(3, 1fr); } }
 .portal { height: 100%; display: grid; gap: 12px; align-content: start; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); background: var(--white); color: inherit; text-decoration: none; box-shadow: inset 0 0 0 1px var(--line); transition: transform .5s var(--ease-out), box-shadow .3s; }
 .portal h2 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); }
 .portal p { color: var(--ink-muted); }

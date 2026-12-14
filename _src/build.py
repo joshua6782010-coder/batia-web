@@ -108,6 +108,7 @@ def page(name, title, desc, main, scripts=(), module=None, preloader=False, pre_
         footer = footer.replace('href="index.html#', 'href="#')
     tail = ''.join(f'<script src="js/{s}?v={VER}"></script>\n' for s in pre_scripts)
     tail += f'<script src="js/main.js?v={VER}"></script>\n'
+    tail += f'<script src="js/legal.js?v={VER}" defer></script>\n'
     if module:
         tail = '<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>\n' + tail
     tail += ''.join(f'<script src="js/{s}?v={VER}"></script>\n' for s in scripts)
@@ -173,6 +174,8 @@ def meta_of(src):
 def build_static(fname):
     meta, body = meta_of(read(f'pages/{fname}'))
     body = body.replace('{{cards}}', sol_cards()).replace('{{marquee}}', marquee()).replace('{{sectors}}', sectors()).replace('{{form}}', FORM).replace('{{states}}', states())
+    for k in ('calidad', 'privacidad', 'clientes'):
+        body = body.replace('{{legal_%s}}' % k, open(os.path.join(SRC, 'legal', k + '.html'), encoding='utf-8').read())
     page(fname, meta['title'], meta['description'], body,
          scripts=meta.get('scripts', '').split(), module=meta.get('module'), preloader=meta.get('preloader') == 'yes')
 

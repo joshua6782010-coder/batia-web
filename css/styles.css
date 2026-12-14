@@ -1284,3 +1284,40 @@ html.lsheet-open, html.lsheet-open body { overflow: hidden; }
 .socials a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--white); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); transition: background-color .3s, color .3s, transform .4s var(--ease-out); }
 .socials a:hover, .socials a:focus-visible { background: var(--white); color: var(--admiral); transform: translateY(-3px); }
 .socials svg { width: 20px; height: 20px; }
+
+/* ---------- Robótica: barrido LED + chip de IA ---------- */
+@property --ai-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.dato--ai { position: relative; isolation: isolate; overflow: hidden; grid-template-columns: 1fr auto; align-items: center; gap: 12px 20px; padding: 24px 22px 24px 28px; background: linear-gradient(115deg, var(--soft) 0%, #d9e8f7 55%, #bcd6f0 100%); }
+.dato--ai::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2.5px; pointer-events: none; filter: drop-shadow(0 0 6px rgba(63,163,255,.8));
+  background: conic-gradient(from var(--ai-a), transparent 0 62%, rgba(73,143,209,.0) 64%, #7cc4ff 76%, #ffffff 80%, #498FD1 86%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ai-border 4.8s linear infinite; }
+.dato__led, .dato__sweep { position: absolute; inset: 0; pointer-events: none; }
+.dato__led { z-index: 0; background: radial-gradient(circle, rgba(16,60,99,.16) 1.1px, transparent 1.7px) 0 0 / 9px 9px; }
+.dato__led::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #2f9bff 1.8px, rgba(73,143,209,.0) 2.6px) 0 0 / 9px 9px;
+  -webkit-mask: linear-gradient(100deg, transparent 0 32%, #000 44%, #000 56%, transparent 68% 100%) 0 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, transparent 0 32%, #000 44%, #000 56%, transparent 68% 100%) 0 0 / 260% 100% no-repeat;
+  animation: ai-led 3.6s cubic-bezier(.65, 0, .35, 1) infinite; filter: drop-shadow(0 0 3px rgba(47,155,255,1)) drop-shadow(0 0 8px rgba(124,196,255,.8)); }
+.dato__sweep { z-index: 1; overflow: hidden; }
+.dato__sweep::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75) 48%, rgba(180,220,255,.9) 50%, rgba(255,255,255,.75) 52%, transparent); transform: translateX(-100%) skewX(-18deg); mix-blend-mode: soft-light; animation: ai-sweep 3.6s cubic-bezier(.65, 0, .35, 1) infinite; }
+.dato__text { position: relative; z-index: 2; display: grid; gap: 4px; }
+.dato__chip { position: relative; z-index: 2; width: clamp(150px, 19vw, 230px); height: auto; overflow: visible; }
+.chip__traces path { fill: none; stroke: rgba(16,60,99,.3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chip__pulses path { fill: none; stroke: #1f8fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14 220; stroke-dashoffset: 234; filter: drop-shadow(0 0 3px #7cc4ff); animation: ai-pulse 2.4s linear infinite; }
+.chip__pulses path:nth-child(2) { animation-delay: -.4s; } .chip__pulses path:nth-child(3) { animation-delay: -.9s; } .chip__pulses path:nth-child(4) { animation-delay: -1.3s; }
+.chip__pulses path:nth-child(5) { animation-delay: -1.7s; } .chip__pulses path:nth-child(6) { animation-delay: -2s; animation-duration: 1.8s; } .chip__pulses path:nth-child(7) { animation-delay: -.7s; animation-duration: 1.8s; }
+.chip__pins rect { fill: #6d8fb0; }
+.chip__body { fill: var(--admiral); }
+.chip__core { fill: #0a2a48; stroke: #498FD1; stroke-width: 1.5; animation: ai-core 2.4s ease-in-out infinite; }
+.chip__label { fill: #fff; font: 700 20px var(--font); letter-spacing: .06em; animation: ai-label 2.4s ease-in-out infinite; }
+@keyframes ai-border { to { --ai-a: 360deg; } }
+@keyframes ai-led { 0% { -webkit-mask-position: 94% 0; mask-position: 94% 0; } 100% { -webkit-mask-position: 6% 0; mask-position: 6% 0; } }
+@keyframes ai-sweep { 0% { transform: translateX(-100%) skewX(-18deg); } 100% { transform: translateX(290%) skewX(-18deg); } }
+@keyframes ai-pulse { to { stroke-dashoffset: 0; } }
+@keyframes ai-core { 0%, 100% { fill: #0a2a48; filter: drop-shadow(0 0 0 rgba(63,163,255,0)); } 50% { fill: #12406d; filter: drop-shadow(0 0 8px rgba(63,163,255,.85)); } }
+@keyframes ai-label { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+.dato--ai:not(.is-in) *, .dato--ai:not(.is-in) *::before, .dato--ai:not(.is-in) *::after, .dato--ai:not(.is-in)::before { animation-play-state: paused; }
+@media (max-width: 520px) { .dato--ai { grid-template-columns: 1fr; } .dato__chip { justify-self: end; width: 120px; margin-top: -6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .dato--ai::before, .dato__led::after, .dato__sweep::before, .chip__pulses path, .chip__core, .chip__label { animation: none; }
+  .dato__led::after { -webkit-mask-position: 50% 0; mask-position: 50% 0; } .chip__pulses path { stroke-dasharray: none; stroke-dashoffset: 0; opacity: .5; }
+}

@@ -9,8 +9,6 @@ OUT = os.path.dirname(SRC)
 read = lambda p: open(os.path.join(SRC, p), encoding='utf-8').read()
 HEADER, FOOTER, FORM = read('header.html'), read('footer.html'), read('form.html')
 SOL = {s['slug']: s for s in SOLUCIONES}
-# Servicios que no se muestran en la galería «Portafolio integral» del inicio (dic. 2026)
-OCULTAS_PORTAFOLIO = {'seguridad', 'comedores', 'suministros'}
 ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 PRELOADER = '''<div class="preloader" aria-hidden="true">
   <div class="preloader__bar"><span></span></div>
@@ -65,7 +63,7 @@ def media(s, cls='hcard__media', lazy=True):
 
 def sol_cards():
     out = []
-    visibles = [s for s in SOLUCIONES if s['slug'] not in OCULTAS_PORTAFOLIO]
+    visibles = SOLUCIONES
     for i, s in enumerate(visibles):
         out.append(f'''<li><a class="hcard" href="solucion-{s['slug']}.html" data-cursor="Ver">
             {media(s)}
@@ -273,7 +271,7 @@ def build_industry(ind):
     </div>
   </section>
 </main>'''
-    page(f'industria-{ind["slug"]}.html', f'Facility services para {ind["nombre"].lower()} | Grupo Batia', f'{ind["intro"]} Limpieza, mantenimiento, seguridad y más con un solo proveedor.', main)
+    page(f'industria-{ind["slug"]}.html', f'Facility services para {ind["nombre"].lower()} | Grupo Batia', f'{ind["intro"]} Limpieza, mantenimiento, jardinería y más con un solo proveedor.', main)
 
 
 if __name__ == '__main__':

@@ -164,12 +164,15 @@ async function init() {
 
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { return; }
-  const DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
+  let DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
   renderer.setPixelRatio(DPR);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(renderer.domElement);
+  // Si el sistema le quita la GPU a la página (pasa en iPhone/Android con poca memoria), vuelve la imagen de respaldo
+  renderer.domElement.addEventListener('webglcontextlost', () => document.documentElement.classList.remove('hero3d-ready'));
+  renderer.domElement.addEventListener('webglcontextrestored', () => document.documentElement.classList.add('hero3d-ready'));
 
   /* ---------- Escena ---------- */
   const scene = new THREE.Scene();
@@ -347,6 +350,18 @@ async function init() {
     if (!e.target.closest('a, button')) pick(); else { delete frame.dataset.cursor; hovered = -1; hoverLogo = false; }
   }, { passive: true });
   frame.addEventListener('pointerleave', () => { mouseActive = false; hovered = -1; hoverLogo = false; delete frame.dataset.cursor; uvMouse.set(-9, -9); });
+  // Pantallas táctiles: el dedo deja ondas y empuja los objetos; sin toque caen gotas solas
+  const touchUI = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let lastTouch = -99, autoDrop = 0;
+  if (touchUI) {
+    const onTouch = (e) => {
+      const t = e.touches[0]; if (!t) return;
+      setPointer(t); mouseActive = true; lastTouch = performance.now() / 1000;
+    };
+    frame.addEventListener('touchstart', onTouch, { passive: true });
+    frame.addEventListener('touchmove', onTouch, { passive: true });
+    frame.addEventListener('touchend', () => { mouseActive = false; uvMouse.set(-9, -9); }, { passive: true });
+  }
   frame.addEventListener('click', (e) => {
     if (e.target.closest('a, button')) return;
     setPointer(e); pick();
@@ -481,11 +496,24 @@ async function init() {
 
   if (reduced) { for (let k = 0; k < 700; k++) step(1 / 60); render(); document.documentElement.classList.add('hero3d-ready'); return; }
 
-  let last = performance.now();
+  let last = performance.now(), perfT = 0, perfN = 0;
   const tick = (now) => {
     requestAnimationFrame(tick);
     const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
     if (!visible || document.hidden) return;
+    // Calidad adaptable: si el equipo no sostiene ~40 cuadros/s, baja la resolución en lugar de trabarse
+    perfT += dt; perfN++;
+    if (perfT > 2.5) {
+      const fps = perfN / perfT; perfT = 0; perfN = 0;
+      if (fps < 40 && DPR > 1) { DPR = Math.max(1, DPR - 0.5); renderer.setPixelRatio(DPR); resize(); }
+    }
+    if (touchUI && now / 1000 - lastTouch > 1.5) {
+      // gota automática que recorre la superficie del agua
+      autoDrop += dt;
+      const ax = 0.5 + 0.38 * Math.sin(autoDrop * 0.9), ay = 0.5 + 0.3 * Math.sin(autoDrop * 1.7 + 1.1);
+      if (uvMouse.x < -1) uvPrev.set(ax, ay);
+      uvMouse.set(ax, ay);
+    }
     step(dt / 2); step(dt / 2); render();
   };
   requestAnimationFrame(tick);

@@ -274,6 +274,21 @@ def build_industry(ind):
     page(f'industria-{ind["slug"]}.html', f'Facility services para {ind["nombre"].lower()} | Grupo Batia', f'{ind["intro"]} Limpieza, mantenimiento, jardinería y más con un solo proveedor.', main)
 
 
+def build_state_grid():
+    """Cuadrícula de estados para el mapa de puntos. Se genera aquí para que el navegador no lea
+    píxeles con getImageData: Safari 26 (iPhone 17+, macOS 26) añade ruido a esa lectura por su
+    protección contra rastreo y los números de estado salían alterados."""
+    import json
+    from PIL import Image
+    im = Image.open(os.path.join(OUT, 'assets', 'img', 'mapa-mx-estados.png')).convert('RGBA')
+    w, h = im.size
+    px = im.load()
+    rows = [''.join(chr(48 + (px[x, y][0] if px[x, y][3] > 128 else 0) if px[x, y][3] > 128 else 32) for x in range(w)) for y in range(h)]
+    with open(os.path.join(OUT, 'assets', 'estados-grid.json'), 'w', encoding='utf-8') as f:
+        json.dump({'w': w, 'h': h, 'rows': rows}, f, separators=(',', ':'))
+    print('ok assets/estados-grid.json')
+
+
 if __name__ == '__main__':
     for f in sorted(os.listdir(os.path.join(SRC, 'pages'))):
         build_static(f)
@@ -281,3 +296,4 @@ if __name__ == '__main__':
         build_solution(s)
     for i in INDUSTRIAS:
         build_industry(i)
+    build_state_grid()

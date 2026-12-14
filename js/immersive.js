@@ -185,8 +185,9 @@
   const cv = document.getElementById('mapDots');
   if (cv) {
     const ctx = cv.getContext('2d');
-    const img = new Image();
-    img.src = cv.dataset.mask;
+    // Cuadrícula de estados precalculada (_src/build.py): sin getImageData, que Safari 26 altera con ruido
+    let grid = null;
+    fetch(cv.dataset.grid).then((r) => r.json()).then((g) => { grid = g; build(); });
     const chips = [...document.querySelectorAll('.state-chip')];
     const card = document.getElementById('mapCard');
     const tip = document.getElementById('mapTip');
@@ -196,29 +197,24 @@
     const mouse = { x: -9999, y: -9999 };
     let waveT = 0, waveX = 0, waveY = 0, selected = 0, hoverState = 0;
     const build = () => {
-      if (!img.complete || !img.naturalWidth) return;
+      if (!grid) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const r = cv.getBoundingClientRect();
       W = r.width; H = r.height; if (!W || !H) return;
       cv.width = W * dpr; cv.height = H * dpr;
-      const ar = img.naturalWidth / img.naturalHeight;
+      const ar = grid.w / grid.h;
       mw = W; mh = W / ar; if (mh > H) { mh = H; mw = H * ar; }
       ox = (W - mw) / 2; oy = (H - mh) / 2;
-      const off = document.createElement('canvas');
-      off.width = img.naturalWidth; off.height = img.naturalHeight;
-      const octx = off.getContext('2d', { willReadFrequently: true }); octx.drawImage(img, 0, 0);
-      const data = octx.getImageData(0, 0, off.width, off.height).data;
       const gap = W < 600 ? 6.5 : 8.5;
       dots = [];
       for (let y = 0; y < mh; y += gap) {
         for (let x = 0; x < mw; x += gap) {
-          const ix = Math.floor(x / mw * off.width), iy = Math.floor(y / mh * off.height);
-          const k = (iy * off.width + ix) * 4;
-          if (data[k + 3] > 128) dots.push({ bx: ox + x, by: oy + y, x: ox + x, y: oy + y, vx: 0, vy: 0, g: 0, s: 0, st: data[k], ph: Math.random() * 6.28 });
+          const ix = Math.floor(x / mw * grid.w), iy = Math.floor(y / mh * grid.h);
+          const ch = grid.rows[iy] ? grid.rows[iy].charCodeAt(ix) : 32;
+          if (ch !== 32) dots.push({ bx: ox + x, by: oy + y, x: ox + x, y: oy + y, vx: 0, vy: 0, g: 0, s: 0, st: ch - 48, ph: Math.random() * 6.28 });
         }
       }
     };
-    img.onload = build;
     new ResizeObserver(build).observe(cv);
 
     const stateAt = (px, py) => {

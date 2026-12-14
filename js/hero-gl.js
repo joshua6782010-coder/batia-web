@@ -138,6 +138,22 @@
   }, { passive: true });
   media.parentElement.addEventListener('pointerleave', () => { inside = false; });
 
+  // Pantallas táctiles (iPhone, iPad): no hay puntero y Safari cancela pointermove al hacer scroll.
+  // El efecto sigue al dedo con eventos touch y, si nadie toca, se mueve solo.
+  const touchUI = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let lastTouch = -99;
+  if (touchUI) {
+    const onTouch = (e) => {
+      const t = e.touches[0]; if (!t) return;
+      const r = media.getBoundingClientRect();
+      mx = (t.clientX - r.left) / r.width; my = 1 - (t.clientY - r.top) / r.height;
+      if (!inside) { pmx = mx; pmy = my; inside = true; }
+      lastTouch = performance.now() / 1000;
+    };
+    media.parentElement.addEventListener('touchstart', onTouch, { passive: true });
+    media.parentElement.addEventListener('touchmove', onTouch, { passive: true });
+  }
+
   // Zoom de entrada y parallax mínimo, con resortes
   const Spring = window.BatiaSpring;
   const zoom = Spring ? new Spring(1.12, 0.6, 1, 0) : null;
@@ -147,6 +163,11 @@
   const focus = window.innerWidth < 860 ? [0.62, 0.5] : [0.6, 0.5];
   const frame = (dt, time) => {
     if (!imgTex || !visible) return;
+    if (touchUI && time - lastTouch > 1.2) {
+      // recorrido automático en forma de ocho
+      mx = 0.5 + 0.34 * Math.sin(time * 0.8); my = 0.5 + 0.26 * Math.sin(time * 1.6 + 0.6);
+      if (!inside) { pmx = mx; pmy = my; inside = true; }
+    }
     // 1) Trail
     let vx = 0, vy = 0;
     if (inside) { vx = (mx - pmx) * 9; vy = (my - pmy) * 9; pmx = mx; pmy = my; }

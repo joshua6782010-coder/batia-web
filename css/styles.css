@@ -524,6 +524,14 @@ p { margin: 0; }
 .hero--3d .hero__frame:active { cursor: grabbing; }
 .hero3d { position: absolute; inset: 0; }
 .hero3d canvas { display: block; }
+/* Respaldo del 3D: imagen de la escena mientras carga o si el equipo no tiene WebGL
+   (aceleración por hardware apagada, GPU bloqueada, Android económico). Flota suave para no verse muerta. */
+.hero3d::before { content: ""; position: absolute; inset: -3%; background: url("../assets/img/hero3d-poster.webp") 72% 50% / cover no-repeat; animation: poster-float 9s ease-in-out infinite alternate; pointer-events: none; }
+@media (max-width: 859px) { .hero3d::before { background-image: url("../assets/img/hero3d-poster-m.webp"); background-position: 50% 0; background-size: 100% auto; } }
+@keyframes poster-float { from { transform: translate3d(0, -1%, 0) scale(1.01) rotate(-.4deg); } to { transform: translate3d(-1%, 1.2%, 0) scale(1.04) rotate(.4deg); } }
+@media (prefers-reduced-motion: reduce) { .hero3d::before { animation: none; } }
+.hero3d-ready .hero3d::before { display: none; }
+html:not(.hero3d-ready) .hero__hint { display: none; }
 .hero__shade {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(10,42,72,.88) 0%, rgba(10,42,72,.55) 32%, rgba(10,42,72,0) 58%),

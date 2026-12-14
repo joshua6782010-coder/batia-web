@@ -12,6 +12,37 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ---------- Diagnóstico: abrir el sitio con ?diag (para revisar en iPhone/Mac sin consola) ---------- */
+  if (/[?&]diag\b/.test(location.search)) {
+    const errs = [];
+    window.addEventListener('error', (e) => errs.push((e.message || 'error') + ' @ ' + String(e.filename || '').split('/').pop() + ':' + e.lineno));
+    window.addEventListener('unhandledrejection', (e) => errs.push('promesa: ' + (e.reason && e.reason.message || e.reason)));
+    let frames = 0; const t0 = performance.now();
+    const count = () => { frames++; if (performance.now() - t0 < 3000) requestAnimationFrame(count); };
+    requestAnimationFrame(count);
+    setTimeout(() => {
+      const c = document.createElement('canvas');
+      const gl2 = !!c.getContext('webgl2'), gl1 = !!document.createElement('canvas').getContext('webgl');
+      const fps = Math.round(frames / 3);
+      const rows = [
+        ['Reducir movimiento', reduced ? 'ACTIVADO (el sitio apaga animaciones)' : 'no'],
+        ['Puntero', finePointer ? 'mouse / trackpad' : 'táctil'],
+        ['WebGL 2 / 1', (gl2 ? 'sí' : 'NO') + ' / ' + (gl1 ? 'sí' : 'NO')],
+        ['3D del inicio', doc.classList.contains('hero3d-ready') ? 'cargado' : 'NO cargó'],
+        ['Efecto agua (reel)', doc.classList.contains('gl-ready') ? 'cargado' : 'NO cargó'],
+        ['Cuadros por segundo', fps + (fps && fps < 40 ? ' (¿modo de bajo consumo?)' : '')],
+        ['Errores', errs.length ? errs.join(' | ') : 'ninguno'],
+        ['Navegador', navigator.userAgent],
+      ];
+      const box = document.createElement('div');
+      box.setAttribute('style', 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#0b1f3a;color:#fff;font:12px/1.45 system-ui,sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);max-height:60vh;overflow:auto');
+      box.innerHTML = '<b style="font-size:13px">Diagnóstico Batia</b> <button type="button" style="float:right;background:#fff;color:#0b1f3a;border:0;border-radius:6px;padding:2px 8px">Cerrar</button>' +
+        rows.map(([k, v]) => '<div><span style="opacity:.7">' + k + ':</span> ' + String(v).replace(/</g, '&lt;') + '</div>').join('');
+      box.querySelector('button').onclick = () => box.remove();
+      document.body.appendChild(box);
+    }, 3500);
+  }
   const damp = (cur, target, k, dt) => cur + (target - cur) * (1 - Math.exp(-k * dt));
 
   /* ---------- Resorte de segundo orden (f, z, r) ---------- */
@@ -311,6 +342,19 @@
         const x = sx.update(dt, tx), y = sy.update(dt, ty);
         el.style.setProperty('--tx', x.toFixed(3)); el.style.setProperty('--ty', y.toFixed(3));
         if (tx === 0 && ty === 0 && Math.abs(x) < 0.01 && Math.abs(y) < 0.01) active = false;
+      });
+    });
+  }
+
+  /* En pantallas táctiles no hay cursor: las pantallas se balancean solas mientras están a la vista */
+  if (!finePointer && !reduced && 'IntersectionObserver' in window) {
+    document.querySelectorAll('[data-tilt]').forEach((el, k) => {
+      let on = false;
+      new IntersectionObserver(([en]) => { on = en.isIntersecting; }).observe(el);
+      tasks.add((dt, t) => {
+        if (!on) return;
+        el.style.setProperty('--tx', (Math.sin(t * 0.7 + k) * 4).toFixed(3));
+        el.style.setProperty('--ty', (Math.cos(t * 0.55 + k) * 3).toFixed(3));
       });
     });
   }

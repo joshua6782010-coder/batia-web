@@ -1,0 +1,73 @@
+<form class="form" id="leadForm" data-subject="Nueva solicitud de propuesta · sitio web (sitio en inglés)" novalidate>
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="nombre">Name</label>
+              <input id="nombre" name="nombre" autocomplete="name" required aria-describedby="nombre-err">
+              <span class="field__error" id="nombre-err">Enter your name.</span>
+            </div>
+            <div class="field">
+              <label for="empresa">Company</label>
+              <input id="empresa" name="empresa" autocomplete="organization" required aria-describedby="empresa-err">
+              <span class="field__error" id="empresa-err">Enter your company name.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="contacto">Email or phone</label>
+            <input id="contacto" name="contacto" autocomplete="email" required aria-describedby="contacto-hint contacto-err" inputmode="email">
+            <span class="field__error" id="contacto-err">Enter a valid email or a 10-digit phone number.</span>
+            <span id="contacto-hint" class="sr-only">You can enter an email address or a 10-digit phone number.</span>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="servicio">Service of interest</label>
+              <select id="servicio" name="servicio" required aria-describedby="servicio-err">
+                <option value="">Select an option</option>
+                <option value="limpieza">Cleaning</option>
+                <option value="mantenimiento">Maintenance and infrastructure</option>
+                <option value="jardineria">Landscaping and green areas</option>
+                <option value="control-plagas">Pest control</option>
+                <option value="energia">Solar energy</option>
+                <option value="integral">Multiple services / integrated solution</option>
+              </select>
+              <span class="field__error" id="servicio-err">Select a service.</span>
+            </div>
+            <div class="field">
+              <label for="instalacion">Facility type</label>
+              <select id="instalacion" name="instalacion" required aria-describedby="instalacion-err">
+                <option value="">Select an option</option>
+                <option>Corporate offices</option>
+                <option>Industrial plant</option>
+                <option>Logistics center or warehouse</option>
+                <option>Retail or storefront</option>
+                <option>Other</option>
+              </select>
+              <span class="field__error" id="instalacion-err">Select the facility type.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ciudad">City and state</label>
+            <input id="ciudad" name="ciudad" autocomplete="address-level2" required aria-describedby="ciudad-err" placeholder="E.g. Monterrey, Nuevo León">
+            <span class="field__error" id="ciudad-err">Enter the city and state.</span>
+          </div>
+          <div class="field">
+            <label for="mensaje">Message <span class="opt">(optional)</span></label>
+            <textarea id="mensaje" name="mensaje" maxlength="1000"></textarea>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="privacidad" name="privacidad" required aria-describedby="privacidad-err">
+            <span>I have read the <a href="legal.html#clientes">customer privacy notice</a>.</span>
+          </label>
+          <span class="field__error" id="privacidad-err">Confirm that you have read the privacy notice.</span>
+          <label class="check">
+            <input type="checkbox" name="marketing">
+            <span>I would like to receive commercial information from Grupo Batia. <span class="opt">(Optional)</span></span>
+          </label>
+          <div class="form__status" id="formStatus" role="alert"></div>
+          <button class="btn form__submit roll-host" type="submit"><span class="roll">Send request</span><span class="dot" aria-hidden="true"></span></button>
+        </form>
+        <div class="form-success" id="formSuccess" tabindex="-1">
+          <span class="kicker">Request received</span>
+          <h3>Thank you, we will review it shortly</h3>
+          <p>A Grupo Batia advisor will contact you using the method you provided.</p>
+          <div><button class="btn btn--light" type="button" id="formReset">Send another request</button></div>

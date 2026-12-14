@@ -156,6 +156,10 @@ const SERVICES = [
   { k: 'solar', name: 'Energía solar', href: 'solucion-energia.html' },
   { k: 'building', name: '+2,300 inmuebles', href: '#cobertura' },
 ];
+if ((document.documentElement.lang || '').startsWith('en')) {
+  const EN_NAMES = { 'Limpieza': 'Cleaning', 'Mantenimiento': 'Maintenance', 'Infraestructura': 'Infrastructure', 'Jardinería': 'Landscaping', 'Áreas verdes': 'Green areas', 'Sanitización': 'Sanitization', 'Fumigación': 'Fumigation', 'Energía solar': 'Solar energy', '+2,300 inmuebles': '+2,300 sites' };
+  SERVICES.forEach((s) => { s.name = EN_NAMES[s.name] || s.name; });
+}
 
 async function init() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -209,7 +213,7 @@ async function init() {
   };
 
   /* ---------- Isologo extruido (contorno del PNG oficial) ---------- */
-  const data = await fetch('assets/isologo.json').then((r) => r.json());
+  const data = await fetch(new URL('../assets/isologo.json', import.meta.url)).then((r) => r.json());
   const logo = new THREE.Group();
   const logoMat = glassify(mat(C.white, { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }));
   const parts = data.shapes

@@ -2,13 +2,73 @@
 Uso:  python _src/build.py      (desde la carpeta batia-web)"""
 import os, re, html, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from data import SOLUCIONES, INDUSTRIAS, SECTORES
+import data as DATA_ES
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(SRC)
-read = lambda p: open(os.path.join(SRC, p), encoding='utf-8').read()
-HEADER, FOOTER, FORM = read('header.html'), read('footer.html'), read('form.html')
-SOL = {s['slug']: s for s in SOLUCIONES}
+LANG = 'es'  # 'es' → raíz del sitio; 'en' → carpeta en/ (fuentes en _src/en/ y _src/data_en.py)
+read = lambda p: open(os.path.join(SRC, p) if LANG == 'es' else os.path.join(SRC, 'en', p), encoding='utf-8').read()
+
+
+def setup(lang):
+    """Carga textos y datos del idioma. Los nombres globales se reasignan para que el resto del
+    generador sea igual en los dos idiomas."""
+    global LANG, SOLUCIONES, INDUSTRIAS, SECTORES, SOL, HEADER, FOOTER, FORM
+    LANG = lang
+    if lang == 'es':
+        d = DATA_ES
+    else:
+        import data_en as d
+    SOLUCIONES, INDUSTRIAS, SECTORES = d.SOLUCIONES, d.INDUSTRIAS, d.SECTORES
+    SOL = {s['slug']: s for s in SOLUCIONES}
+    HEADER, FOOTER, FORM = read('header.html'), read('footer.html'), read('form.html')
+
+
+setup('es')
+SITE = 'https://joshua6782010-coder.github.io/batia-web/'
+
+# Frases fijas de las plantillas de este archivo (páginas de solución e industria) → inglés
+EN_TPL = [
+    ('aria-label="Ruta"', 'aria-label="Breadcrumb"'), ('>Inicio</a>', '>Home</a>'), ('>Soluciones</a>', '>Solutions</a>'), ('>Industrias</a>', '>Industries</a>'),
+    ('class="kicker">Solución<', 'class="kicker">Solution<'), ('class="kicker">Industria<', 'class="kicker">Industry<'), ('class="kicker">Industrias<', 'class="kicker">Industries<'),
+    ('Solicitar propuesta', 'Request a proposal'), ('Conocer solución', 'Explore solution'), ('Ver solución', 'View solution'),
+    ('Lo que resolvemos', 'What we solve'), ('Por qué importa', 'Why it matters'), ('class="kicker">Alcance<', 'class="kicker">Scope<'), ('Qué incluye', "What's included"),
+    ('Ciclo de atención CGI', 'CGI service cycle'), ('Cómo damos seguimiento', 'How we follow up'),
+    ('Del reporte a la mejora continua, los 365 días del año.', 'From the first report to continuous improvement, 365 days a year.'),
+    ('<h3>Recibir</h3><p>Levantas el reporte por chat, WhatsApp o correo.</p>', '<h3>Receive</h3><p>You file the report by chat, WhatsApp or email.</p>'),
+    ('<h3>Analizar</h3><p>Un agente revisa y clasifica.</p>', '<h3>Analyze</h3><p>An agent reviews and classifies it.</p>'),
+    ('<h3>Asignar</h3><p>Se canaliza al responsable.</p>', '<h3>Assign</h3><p>It is routed to the person in charge.</p>'),
+    ('<h3>Resolver</h3><p>Se atiende con evidencia.</p>', '<h3>Resolve</h3><p>It is resolved with evidence.</p>'),
+    ('<h3>Aprender</h3><p>Cierre notificado y análisis.</p>', '<h3>Learn</h3><p>Notified closure and analysis.</p>'),
+    ('Control y calidad', 'Control &amp; quality'), ('Lo que ves como cliente', 'What you see as a client'), ('Dónde la aplicamos', 'Where we apply it'),
+    ('Siguiente paso', 'Next step'), ('Un solo proveedor', 'One single provider'), ('Complementa tu operación', 'Round out your operation'),
+    ('Retos del sector', 'Industry challenges'), ('Lo que sabemos de tu operación', 'What we know about your operation'),
+    ('Servicios recomendados', 'Recommended services'), ('Tu operación, con un solo proveedor', 'Your operation, one single provider'),
+    ('Integramos los servicios que tu sector necesita con supervisión en sitio y monitoreo 24/7.', 'We integrate the services your industry needs with on-site supervision and 24/7 monitoring.'),
+    ('Visibilidad total para tu equipo', 'Full visibility for your team'), ('168 clientes confían en Batia', '168 clients trust Batia'),
+    ('Más industrias', 'More industries'), ('Experiencia multisectorial', 'Multi-industry experience'),
+    ('<h3>Atención continua</h3><p>Cada solicitud entra por un canal único y avanza con responsable, evidencia y cierre verificado.</p>',
+     '<h3>Continuous service</h3><p>Every request enters through a single channel and moves forward with an owner, evidence and verified closure.</p>'),
+    ('<h3>Asistencia verificada</h3><p>Asistencia y geolocalización de cada colaborador, con visibilidad del estado del proyecto.</p>',
+     '<h3>Verified attendance</h3><p>Attendance and geolocation for every employee, with visibility of project status.</p>'),
+    ('<h3>Calidad medida</h3><p>Más de 50 mediciones de calidad al día e informes por servicio, inmueble y periodo.</p>',
+     '<h3>Measured quality</h3><p>Over 50 quality checks a day, with reports by service, site and period.</p>'),
+]
+
+
+def localize(doc):
+    """Versión en inglés: frases de plantilla traducidas y rutas un nivel arriba (en/ → raíz)."""
+    for a, b in EN_TPL:
+        doc = doc.replace(a, b)
+    for a in ('assets/', 'css/', 'js/'):
+        doc = doc.replace(f'="{a}', f'="../{a}')
+    return doc.replace('"./js/vendor/', '"../js/vendor/')
+
+
+def lang_link(name):
+    if LANG == 'es':
+        return f'<a class="lang-switch" href="en/{name}" hreflang="en" lang="en" aria-label="English version">EN</a>'
+    return f'<a class="lang-switch" href="../{name}" hreflang="es-MX" lang="es-MX" aria-label="Versión en español">ES</a>'
 ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 PRELOADER = '''<div class="preloader" aria-hidden="true">
   <div class="preloader__bar"><span></span></div>
@@ -21,7 +81,7 @@ VER = str(int(time.time()))
 
 def page(name, title, desc, main, scripts=(), module=None, preloader=False, pre_scripts=()):
     head = f'''<!doctype html>
-<html lang="es-MX">
+<html lang="{'es-MX' if LANG == 'es' else 'en'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,6 +91,9 @@ def page(name, title, desc, main, scripts=(), module=None, preloader=False, pre_
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(desc)}">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="{'es_MX' if LANG == 'es' else 'en_US'}">
+  <link rel="alternate" hreflang="es-MX" href="{SITE}{name}">
+  <link rel="alternate" hreflang="en" href="{SITE}en/{name}">
   <link rel="icon" href="assets/img/isologo-batia-blanco.png">
   {'<link rel="modulepreload" href="js/vendor/three.module.min.js">' if module else ''}
   <link rel="stylesheet" href="css/styles.css?v={VER}">
@@ -38,7 +101,7 @@ def page(name, title, desc, main, scripts=(), module=None, preloader=False, pre_
 </head>
 <body>
 '''
-    header = HEADER.replace('{{preloader}}', PRELOADER if preloader else '')
+    header = HEADER.replace('{{preloader}}', PRELOADER if preloader else '').replace('{{lang}}', lang_link(name)).replace('{{lang_full}}', lang_link(name).replace('>EN</a>', '>English</a>').replace('>ES</a>', '>Español</a>'))
     footer = FOOTER
     if name == 'index.html':
         header = header.replace('href="index.html#', 'href="#')
@@ -51,8 +114,13 @@ def page(name, title, desc, main, scripts=(), module=None, preloader=False, pre_
     if module:
         tail += f'<script type="module" src="js/{module}?v={VER}"></script>\n'
     doc = head + header + main + '\n' + footer + tail + '</body>\n</html>\n'
-    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(doc)
-    print('ok', name)
+    dest = OUT
+    if LANG == 'en':
+        doc = localize(doc)
+        dest = os.path.join(OUT, 'en')
+        os.makedirs(dest, exist_ok=True)
+    open(os.path.join(dest, name), 'w', encoding='utf-8').write(doc)
+    print('ok', LANG, name)
 
 
 def media(s, cls='hcard__media', lazy=True):
@@ -187,7 +255,7 @@ def build_solution(s):
 
   <section class="section section--deep on-dark" aria-labelledby="cta-title">
     <div class="wrap cta-block">
-      <div><span class="kicker">Siguiente paso</span><h2 id="cta-title">Cotiza {e(s['nombre'].lower())} para tu inmueble</h2></div>
+      <div><span class="kicker">Siguiente paso</span><h2 id="cta-title">{f"Cotiza {e(s['nombre'].lower())} para tu inmueble" if LANG == 'es' else f"Get a {e(s['nombre'].lower())} quote for your site"}</h2></div>
       <div class="cta-block__actions">
         <a class="btn btn--white roll-host" href="index.html?servicio={s['slug']}#propuesta"><span class="roll">Solicitar propuesta</span><span class="dot" aria-hidden="true"></span></a>
         <a class="btn btn--ghost-dark" href="tel:+528008908657">800 890 8657</a>
@@ -202,7 +270,10 @@ def build_solution(s):
     </div>
   </section>
 </main>'''
-    page(f'solucion-{s["slug"]}.html', f'{s["nombre"]} para empresas | Grupo Batia', f'{s["nombre"]} de Grupo Batia: {s["lead"]} Cobertura en 32 estados. Solicita tu propuesta.', main)
+    if LANG == 'es':
+        page(f'solucion-{s["slug"]}.html', f'{s["nombre"]} para empresas | Grupo Batia', f'{s["nombre"]} de Grupo Batia: {s["lead"]} Cobertura en 32 estados. Solicita tu propuesta.', main)
+    else:
+        page(f'solucion-{s["slug"]}.html', f'{s["nombre"]} for businesses | Grupo Batia', f'{s["nombre"]} by Grupo Batia: {s["lead"]} Coverage in 32 Mexican states. Request a proposal.', main)
 
 
 def build_industry(ind):
@@ -256,7 +327,7 @@ def build_industry(ind):
 
   <section class="section section--deep on-dark" aria-labelledby="cta-title">
     <div class="wrap cta-block">
-      <div><span class="kicker">168 clientes confían en Batia</span><h2 id="cta-title">Hablemos de tu operación en {e(ind['nombre'].lower())}</h2></div>
+      <div><span class="kicker">168 clientes confían en Batia</span><h2 id="cta-title">{f"Hablemos de tu operación en {e(ind['nombre'].lower())}" if LANG == 'es' else f"Let's talk about your {e(ind['nombre'].lower())} operation"}</h2></div>
       <div class="cta-block__actions">
         <a class="btn btn--white roll-host" href="index.html#propuesta"><span class="roll">Solicitar propuesta</span><span class="dot" aria-hidden="true"></span></a>
         <a class="btn btn--ghost-dark" href="https://wa.me/525551068725" target="_blank" rel="noopener">WhatsApp</a>
@@ -271,7 +342,10 @@ def build_industry(ind):
     </div>
   </section>
 </main>'''
-    page(f'industria-{ind["slug"]}.html', f'Facility services para {ind["nombre"].lower()} | Grupo Batia', f'{ind["intro"]} Limpieza, mantenimiento, jardinería y más con un solo proveedor.', main)
+    if LANG == 'es':
+        page(f'industria-{ind["slug"]}.html', f'Facility services para {ind["nombre"].lower()} | Grupo Batia', f'{ind["intro"]} Limpieza, mantenimiento, jardinería y más con un solo proveedor.', main)
+    else:
+        page(f'industria-{ind["slug"]}.html', f'Facility services for {ind["nombre"].lower()} | Grupo Batia', f'{ind["intro"]} Cleaning, maintenance, landscaping and more from one single provider.', main)
 
 
 def build_state_grid():
@@ -289,11 +363,20 @@ def build_state_grid():
     print('ok assets/estados-grid.json')
 
 
-if __name__ == '__main__':
-    for f in sorted(os.listdir(os.path.join(SRC, 'pages'))):
+def build_all(lang):
+    setup(lang)
+    for f in sorted(os.listdir(os.path.join(SRC, 'pages') if lang == 'es' else os.path.join(SRC, 'en', 'pages'))):
         build_static(f)
     for s in SOLUCIONES:
         build_solution(s)
     for i in INDUSTRIAS:
         build_industry(i)
+
+
+if __name__ == '__main__':
+    build_all('es')
+    if os.path.exists(os.path.join(SRC, 'data_en.py')) and os.path.isdir(os.path.join(SRC, 'en', 'pages')):
+        build_all('en')
+    else:
+        print('aviso: falta _src/en/ o _src/data_en.py; no se generó la versión en inglés')
     build_state_grid()

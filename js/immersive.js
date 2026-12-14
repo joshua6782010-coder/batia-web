@@ -6,6 +6,7 @@
    Todo corre en el loop único de main.js (window.BatiaLoop). */
 (() => {
   'use strict';
+  const EN_MAP = (document.documentElement.lang || '').startsWith('en');
   const loop = window.BatiaLoop;
   if (!loop) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -230,10 +231,10 @@
       waveX = ox + s.cx * mw; waveY = oy + s.cy * mh; waveT = 0.0001;
       card.hidden = false;
       card.querySelector('[data-f="nombre"]').textContent = s.nombre;
-      card.querySelector('[data-f="oficina"]').textContent = s.oficina ? `Oficina regional: ${s.oficina}` : 'Equipos en sitio con supervisión regional';
+      card.querySelector('[data-f="oficina"]').textContent = EN_MAP ? (s.oficina ? `Regional office: ${s.oficina}` : 'On-site teams with regional supervision') : (s.oficina ? `Oficina regional: ${s.oficina}` : 'Equipos en sitio con supervisión regional');
       const cta = card.querySelector('a');
       cta.dataset.state = s.nombre;
-      cta.querySelector('.sr-only') && (cta.querySelector('.sr-only').textContent = `Cotizar en ${s.nombre}`);
+      cta.querySelector('.sr-only') && (cta.querySelector('.sr-only').textContent = (EN_MAP ? `Get a quote in ${s.nombre}` : `Cotizar en ${s.nombre}`));
       card.style.setProperty('--x', `${((ox + s.cx * mw) / W) * 100}%`);
       card.style.setProperty('--y', `${((oy + s.cy * mh) / H) * 100}%`);
       if (!fromMap) {

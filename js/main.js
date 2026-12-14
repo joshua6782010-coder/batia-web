@@ -272,9 +272,10 @@
   /* ---------- Envío de formularios a ventas@grupobatia.com.mx (FormSubmit) ----------
      Sitio estático sin servidor: FormSubmit reenvía cada formulario por correo.
      El primer envío dispara un correo de activación a ventas@; hasta confirmarlo no llegan los demás. */
+  const EN = (document.documentElement.lang || '').startsWith('en');
   const FORM_TO = 'ventas@grupobatia.com.mx';
   const sendForm = async (f) => {
-    const data = { _subject: f.dataset.subject || 'Formulario del sitio web', _template: 'table', _captcha: 'false', 'Página': location.href.split('#')[0] };
+    const data = { _subject: f.dataset.subject || 'Formulario del sitio web', _template: 'table', _captcha: 'false', 'Página': location.href.split('#')[0], Idioma: EN ? 'Inglés' : 'Español' };
     if (f.elements._honey && f.elements._honey.value) return true; // bot: se descarta sin avisar
     [...f.elements].forEach((el) => {
       if (!el.name || el.name.startsWith('_') || el.type === 'submit') return;
@@ -293,7 +294,7 @@
     if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'HTTP ' + r.status);
     return true;
   };
-  const FAIL_MSG = 'No pudimos enviar tu formulario. Inténtalo de nuevo o escríbenos a ventas@grupobatia.com.mx o por WhatsApp al 55 5106 8725.';
+  const FAIL_MSG = EN ? 'We could not send your form. Please try again or write to ventas@grupobatia.com.mx or WhatsApp +52 55 5106 8725.' : 'No pudimos enviar tu formulario. Inténtalo de nuevo o escríbenos a ventas@grupobatia.com.mx o por WhatsApp al 55 5106 8725.';
   const form = document.getElementById('leadForm');
   if (form) {
     const success = document.getElementById('formSuccess');
@@ -332,7 +333,7 @@
       e.preventDefault();
       const bad = Object.keys(rules).filter((n) => !check(n));
       if (bad.length) {
-        status.textContent = `Revisa ${bad.length === 1 ? 'el campo marcado' : `los ${bad.length} campos marcados`} para continuar.`;
+        status.textContent = EN ? `Please check ${bad.length === 1 ? 'the highlighted field' : `the ${bad.length} highlighted fields`} to continue.` : `Revisa ${bad.length === 1 ? 'el campo marcado' : `los ${bad.length} campos marcados`} para continuar.`;
         status.classList.add('is-visible');
         form.elements[bad[0]].focus();
         return;
